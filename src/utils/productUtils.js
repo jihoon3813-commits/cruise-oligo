@@ -114,8 +114,6 @@ export const getProductDepartureDate = (product) => {
   return null;
 };
 
-const CLOSED_TEXT_PATTERN = /(\[마감\]|\(마감\)|예약\s*마감|판매\s*마감|모집\s*마감|마감\s*완료)/;
-
 /**
  * 날짜 문자열(YYYY-MM-DD 등)을 로컬 자정 타임스탬프로 파싱합니다.
  */
@@ -134,8 +132,8 @@ const parseDepartureTimestamp = (dateStr) => {
 /**
  * 마감된 항차인지 여부를 판별합니다.
  * 1. 예약 현황(departure.availability)이 'closed'인 경우
- * 2. 출발일이 오늘 이전으로 이미 지난 경우
- * 3. 상품명/부제에 명시적 마감 표기([마감], 예약마감 등)가 있는 경우
+ * 2. 상품명/부제/태그 텍스트에 '마감'이 포함된 경우
+ * 3. 출발일이 오늘 이전으로 이미 지난 경우
  */
 export const isProductClosed = (product, referenceDate = new Date()) => {
   if (!product) return false;
@@ -144,8 +142,9 @@ export const isProductClosed = (product, referenceDate = new Date()) => {
     return true;
   }
 
-  const textToCheck = `${product.title || ''} ${product.subtitle || ''}`;
-  if (CLOSED_TEXT_PATTERN.test(textToCheck)) {
+  const tagsText = Array.isArray(product.tags) ? product.tags.join(' ') : '';
+  const textToCheck = `${product.title || ''} ${product.subtitle || ''} ${tagsText}`;
+  if (textToCheck.includes('마감')) {
     return true;
   }
 

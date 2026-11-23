@@ -114,25 +114,81 @@ export const getProductDepartureDate = (product) => {
   return null;
 };
 
+const CLOSED_TEXT_PATTERN = /(\[마감\]|\(마감\)|예약\s*마감|판매\s*마감|모집\s*마감|마감\s*완료)/;
+
+/**
+ * 날짜 문자열(YYYY-MM-DD 등)을 로컬 자정 타임스탬프로 파싱합니다.
+ */
+const parseDepartureTimestamp = (dateStr) => {
+  if (!dateStr || typeof dateStr !== 'string') return NaN;
+  const ymdMatch = dateStr.trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if (ymdMatch) {
+    const year = parseInt(ymdMatch[1], 10);
+    const month = parseInt(ymdMatch[2], 10) - 1;
+    const day = parseInt(ymdMatch[3], 10);
+    return new Date(year, month, day).getTime();
+  }
+  return new Date(dateStr).getTime();
+};
+
+/**
+ * 마감된 항차인지 여부를 판별합니다.
+ * 1. 예약 현황(departure.availability)이 'closed'인 경우
+ * 2. 출발일이 오늘 이전으로 이미 지난 경우
+ * 3. 상품명/부제에 명시적 마감 표기([마감], 예약마감 등)가 있는 경우
+ */
+export const isProductClosed = (product, referenceDate = new Date()) => {
+  if (!product) return false;
+
+  if (product.departure?.availability === 'closed') {
+    return true;
+  }
+
+  const textToCheck = `${product.title || ''} ${product.subtitle || ''}`;
+  if (CLOSED_TEXT_PATTERN.test(textToCheck)) {
+    return true;
+  }
+
+  const dateStr = getProductDepartureDate(product);
+  if (dateStr) {
+    const depTime = parseDepartureTimestamp(dateStr);
+    const todayMidnight = new Date(
+      referenceDate.getFullYear(),
+      referenceDate.getMonth(),
+      referenceDate.getDate()
+    ).getTime();
+
+    if (!isNaN(depTime) && depTime < todayMidnight) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
 /**
  * 상품 목록을 정렬합니다.
+ * 출발일 기준 정렬 시 마감된 항차는 뒤로 배치합니다.
  */
 export const sortProducts = (products, sortBy = 'departureAsc') => {
   if (!products || !Array.isArray(products)) return [];
   const list = [...products];
+  const now = new Date();
 
   return list.sort((a, b) => {
     const dateA = getProductDepartureDate(a);
     const dateB = getProductDepartureDate(b);
+    const timeA = parseDepartureTimestamp(dateA);
+    const timeB = parseDepartureTimestamp(dateB);
 
     if (sortBy === 'departureAsc' || !sortBy) {
+      const closedA = isProductClosed(a, now);
+      const closedB = isProductClosed(b, now);
+      if (closedA !== closedB) return closedA ? 1 : -1;
+
       // 출발일 빠른 순서 (가까운 날짜 우선)
-      if (dateA && dateB) {
-        const timeA = new Date(dateA).getTime();
-        const timeB = new Date(dateB).getTime();
-        if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
-          return timeA - timeB;
-        }
+      if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+        return timeA - timeB;
       }
       if (dateA && !dateB) return -1;
       if (!dateA && dateB) return 1;
@@ -140,13 +196,13 @@ export const sortProducts = (products, sortBy = 'departureAsc') => {
     }
 
     if (sortBy === 'departureDesc') {
+      const closedA = isProductClosed(a, now);
+      const closedB = isProductClosed(b, now);
+      if (closedA !== closedB) return closedA ? 1 : -1;
+
       // 출발일 늦은 순서
-      if (dateA && dateB) {
-        const timeA = new Date(dateA).getTime();
-        const timeB = new Date(dateB).getTime();
-        if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
-          return timeB - timeA;
-        }
+      if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+        return timeB - timeA;
       }
       if (dateA && !dateB) return -1;
       if (!dateA && dateB) return 1;

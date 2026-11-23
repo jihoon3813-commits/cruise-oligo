@@ -4,7 +4,7 @@ import { useConfig } from '../context/ConfigContext';
 import { ArrowRight, ArrowUpRight, Star, ExternalLink, ChevronLeft, ChevronRight, User, X, CheckCircle2, MapPin, Calendar, CreditCard, Ship, Clock, ArrowDownUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SafeMedia from '../components/SafeMedia';
-import { sortProducts, formatDepartureDisplay } from '../utils/productUtils';
+import { sortProducts, formatDepartureDisplay, hasClosedKeyword } from '../utils/productUtils';
 
 const getTextStyle = (typo, type) => {
   if (!typo?.[type]) return {};
@@ -853,11 +853,12 @@ const Home = () => {
               const typo = product.typography || {};
               const getStyle = (t) => { const base = typo[t]?.fontSize || (t === 'title' ? 22 : 15); const min = Math.max(12, Math.floor(base * 0.6)); return { fontSize: `clamp(${min}px, 3.8vw, ${base}px)`, color: typo[t]?.color, fontWeight: t === 'title' || t === 'price' ? '900' : '400' }; };
               const departureInfo = formatDepartureDisplay(product);
+              const isClosedCard = hasClosedKeyword(product);
 
               return (
                 <motion.div key={product.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }} viewport={{ once: true }} style={{ minWidth: isMobile && config.productListBranding?.mobileLayout === 'slider' ? '280px' : 'auto', scrollSnapAlign: 'start' }}>
                    <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                      <div className="product-card-luxury" style={{ borderRadius: isMobile ? '20px' : '32px' }}>
+                      <div className={`product-card-luxury${isClosedCard ? ' product-card-closed' : ''}`} style={{ borderRadius: isMobile ? '20px' : '32px' }}>
                         <div className="product-card-image-wrap" style={{ height: isMobile ? '200px' : '280px' }}>
                            <SafeMedia src={product.thumbnails[0]} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: '0.6s' }} />
                            <div className="product-card-overlay"></div>
@@ -875,7 +876,7 @@ const Home = () => {
                              )}
                            </div>
                         </div>
-                        <div style={{ padding: isMobile ? '20px' : '30px', background: '#fff' }}>
+                        <div style={{ padding: isMobile ? '20px' : '30px', background: isClosedCard ? '#f1f5f9' : '#fff' }}>
                            {departureInfo && (
                              <div style={{ 
                                display: 'inline-flex', 

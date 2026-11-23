@@ -130,6 +130,16 @@ const parseDepartureTimestamp = (dateStr) => {
 };
 
 /**
+ * 상품명/부제/태그 텍스트에 '마감'이 포함되어 있는지 여부를 판별합니다.
+ */
+export const hasClosedKeyword = (product) => {
+  if (!product) return false;
+  const tagsText = Array.isArray(product.tags) ? product.tags.join(' ') : '';
+  const textToCheck = `${product.title || ''} ${product.subtitle || ''} ${tagsText}`;
+  return textToCheck.includes('마감');
+};
+
+/**
  * 마감된 항차인지 여부를 판별합니다.
  * 1. 예약 현황(departure.availability)이 'closed'인 경우
  * 2. 상품명/부제/태그 텍스트에 '마감'이 포함된 경우
@@ -142,9 +152,7 @@ export const isProductClosed = (product, referenceDate = new Date()) => {
     return true;
   }
 
-  const tagsText = Array.isArray(product.tags) ? product.tags.join(' ') : '';
-  const textToCheck = `${product.title || ''} ${product.subtitle || ''} ${tagsText}`;
-  if (textToCheck.includes('마감')) {
+  if (hasClosedKeyword(product)) {
     return true;
   }
 

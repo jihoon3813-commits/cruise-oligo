@@ -260,6 +260,26 @@ h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; font-weight: 700; letter-spa
   opacity: 1;
 }
 
+.product-card-luxury.product-card-closed {
+  position: relative;
+  background: #e2e8f0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.product-card-luxury.product-card-closed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.product-card-luxury.product-card-closed .product-card-image-wrap img,
+.product-card-luxury.product-card-closed .product-card-image-wrap video {
+  filter: grayscale(65%) brightness(0.78);
+}
+
 .product-card-badge {
   position: absolute;
   bottom: 20px;

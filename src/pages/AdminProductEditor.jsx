@@ -192,7 +192,12 @@ const AdminProductEditor = () => {
             },
             routeMapImage: "",
             routeCoordinates: [],
-            scheduleImage: ""
+            scheduleImage: "",
+            typography: {
+              title: { fontSize: 22, color: "#0F172A" },
+              description: { fontSize: 15, color: "#475569" },
+              price: { fontSize: 28, color: "#2563EB" }
+            }
           });
           setLoadedId('new');
         }

@@ -851,15 +851,20 @@ const Home = () => {
           }} className="hide-scrollbar">
             {sortedProducts.map((product, idx) => {
               const typo = product.typography || {};
-              const getStyle = (t) => { const base = typo[t]?.fontSize || (t === 'title' ? 22 : 15); const min = Math.max(12, Math.floor(base * 0.6)); return { fontSize: `clamp(${min}px, 3.8vw, ${base}px)`, color: typo[t]?.color, fontWeight: t === 'title' || t === 'price' ? '900' : '400' }; };
+              const getStyle = (t) => {
+                const base = typo[t]?.fontSize || (t === 'title' ? 22 : 15);
+                const min = Math.max(12, Math.floor(base * 0.6));
+                const defaultColor = t === 'title' ? '#0F172A' : (t === 'description' ? '#475569' : (t === 'price' ? '#2563EB' : '#0F172A'));
+                return { fontSize: `clamp(${min}px, 3.8vw, ${base}px)`, color: typo[t]?.color || defaultColor, fontWeight: t === 'title' || t === 'price' ? '900' : '400' };
+              };
               const departureInfo = formatDepartureDisplay(product);
               const isClosedCard = hasClosedKeyword(product);
 
               return (
-                <motion.div key={product.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }} viewport={{ once: true }} style={{ minWidth: isMobile && config.productListBranding?.mobileLayout === 'slider' ? '280px' : 'auto', scrollSnapAlign: 'start' }}>
-                   <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                      <div className={`product-card-luxury${isClosedCard ? ' product-card-closed' : ''}`} style={{ borderRadius: isMobile ? '20px' : '32px' }}>
-                        <div className="product-card-image-wrap" style={{ height: isMobile ? '200px' : '280px' }}>
+                <motion.div key={product.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }} viewport={{ once: true }} style={{ minWidth: isMobile && config.productListBranding?.mobileLayout === 'slider' ? '280px' : 'auto', scrollSnapAlign: 'start', height: '100%' }}>
+                   <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
+                      <div className={`product-card-luxury${isClosedCard ? ' product-card-closed' : ''}`} style={{ borderRadius: isMobile ? '20px' : '32px', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <div className="product-card-image-wrap" style={{ height: isMobile ? '200px' : '280px', flexShrink: 0 }}>
                            <SafeMedia src={product.thumbnails[0]} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: '0.6s' }} />
                            <div className="product-card-overlay"></div>
                            <div style={{ position: 'absolute', top: isMobile ? '12px' : '20px', left: isMobile ? '12px' : '20px', background: 'rgba(15, 23, 42, 0.8)', color: '#fff', padding: '4px 12px', borderRadius: '100px', fontSize: '10px', fontWeight: '800', backdropFilter: 'blur(4px)' }}>PREMIUM</div>
@@ -876,11 +881,12 @@ const Home = () => {
                              )}
                            </div>
                         </div>
-                        <div style={{ padding: isMobile ? '20px' : '30px', background: isClosedCard ? '#f1f5f9' : '#fff' }}>
+                        <div style={{ padding: isMobile ? '20px' : '30px', background: isClosedCard ? '#f1f5f9' : '#fff', flex: 1, display: 'flex', flexDirection: 'column' }}>
                            {departureInfo && (
                              <div style={{ 
                                display: 'inline-flex', 
                                alignItems: 'center', 
+                               alignSelf: 'flex-start',
                                gap: '6px', 
                                fontSize: isMobile ? '11px' : '12px', 
                                fontWeight: '700', 
@@ -940,7 +946,7 @@ const Home = () => {
                               </div>
                             )}
                            
-                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid var(--border-light)', paddingTop: isMobile ? '12px' : '20px' }}>
+                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid var(--border-light)', paddingTop: isMobile ? '12px' : '20px', marginTop: 'auto' }}>
                               <div style={{ flex: 1 }}>
                                  {product.paymentType === 'split' ? (
                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minHeight: isMobile ? '60px' : '84px', justifyContent: 'center' }}>
@@ -962,8 +968,8 @@ const Home = () => {
                                          )}
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px', marginTop: '2px' }}>
-                                         <span style={{ ...getStyle('price'), fontSize: isMobile ? '20px' : '28px', letterSpacing: '-1px', color: typo.price?.color || '#0F172A' }}>{product.price?.toLocaleString()}</span>
-                                         <span style={{ fontSize: isMobile ? '13px' : '16px', fontWeight: '800', color: typo.price?.color || '#0F172A' }}>원</span>
+                                         <span style={{ ...getStyle('price'), fontSize: isMobile ? '20px' : '28px', letterSpacing: '-1px', color: typo.price?.color || '#2563EB' }}>{product.price?.toLocaleString()}</span>
+                                         <span style={{ fontSize: isMobile ? '13px' : '16px', fontWeight: '800', color: typo.price?.color || '#2563EB' }}>원</span>
                                       </div>
                                       {!isMobile && (
                                         product.originalPrice > product.price ? (

@@ -908,7 +908,7 @@ const Home = () => {
                              ...getStyle('description'), 
                              marginBottom: product.cruiseInfo && (product.cruiseInfo.line || product.cruiseInfo.shipName || product.cruiseInfo.embarkPort || product.cruiseInfo.disembarkPort) ? '12px' : (isMobile ? '12px' : '24px'), 
                              opacity: 0.7, 
-                             height: isMobile ? '36px' : '44px', 
+                             minHeight: isMobile ? '36px' : '48px', 
                              fontSize: isMobile ? '12px' : undefined,
                              lineHeight: isMobile ? '1.5' : '1.7',
                              overflow: 'hidden', 
